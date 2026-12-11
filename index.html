@@ -28,14 +28,14 @@
 
   <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสามใบไว้ด้วยกัน
        maxTrack: 3 ให้ MindAR ติดตามสามใบพร้อมกันได้ ส่วนเงื่อนไขให้พลังอยู่ใน app.js -->
-  <a-scene mindar-image="imageTargetSrc: assets/targets.mind; maxTrack: 3"
+  <a-scene mindar-image="imageTargetSrc: assets/targets.mind?v=5; maxTrack: 3; warmupTolerance: 1; missTolerance: 10"
            color-space="sRGB" renderer="colorManagement: true"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
     <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
-    <a-assets>
+    <a-assets timeout="15000">
       <a-asset-item id="cat-model" src="assets/cat.glb"></a-asset-item>
       <a-asset-item id="fish-model" src="assets/fish.glb"></a-asset-item>
-      <a-asset-item id="dragon-model" src="assets/dragon-nemesis-the-infernal-wyrm/source/DRAGON_NEMESIS.glb"></a-asset-item>
+      <a-asset-item id="dragon-model" src="assets/dragon.glb?v=5"></a-asset-item>
     </a-assets>
     <!-- ปิด look-controls เพื่อให้มุมมอง AR อิงกล้องและการติดตามภาพ -->
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -82,12 +82,14 @@
          app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="dragon-target" -->
     <a-entity id="dragon-target" mindar-image-target="targetIndex: 2">
       <a-entity id="dragon-motion">
-        <a-gltf-model src="#dragon-model" position="0 0 0.25" scale="0.45 0.45 0.45"
+        <a-gltf-model id="dragon-model-entity" src="#dragon-model" position="0 0 0.25" scale="0.45 0.45 0.45"
                       animation="property: position; from: 0 0 0.25; to: 0 0.06 0.25; dur: 1400; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
+        <a-ring position="0 0 0.02" radius-inner="0.34" radius-outer="0.40"
+                material="shader: flat; color: #ff5722; side: double"></a-ring>
       </a-entity>
     </a-entity>
   </a-scene>
   <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->
-  <script src="app.js"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

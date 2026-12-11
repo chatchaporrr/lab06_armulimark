@@ -4,6 +4,7 @@ const itemTarget = document.querySelector('#item-target');
 const dragonTarget = document.querySelector('#dragon-target');
 const catMotion = document.querySelector('#cat-motion');
 const catModel = document.querySelector('#cat-model-entity');
+const dragonModel = document.querySelector('#dragon-model-entity');
 const powerRing = document.querySelector('#power-ring');
 const deadFx = document.querySelector('#dead-fx');
 const explodeFx = document.querySelector('#explode-fx');
@@ -17,6 +18,7 @@ const demoMode = new URLSearchParams(location.search).has('demo');
 const state = { catSeen: false, itemSeen: false, dragonSeen: false };
 let powered = false;
 let dead = false;
+let loadedTargets = 0;
 let catParts = [];
 let explodeRafId = null;
 let fxGroup = null;
@@ -230,6 +232,12 @@ if (catModel) {
   });
 }
 
+if (dragonModel) {
+  dragonModel.addEventListener('model-error', () => {
+    message.textContent = 'โหลดโมเดลมังกรไม่สำเร็จ · ตรวจสอบ assets/dragon.glb';
+  });
+}
+
 function shouldPowerCat() {
   return state.catSeen && state.itemSeen;
 }
@@ -287,7 +295,9 @@ function render() {
   } else if (state.itemSeen) {
     message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
   } else {
-    message.textContent = 'ส่องการ์ดแมว การ์ดไอเท็ม หรือการ์ดมังกร';
+    message.textContent = loadedTargets > 0
+      ? `ส่องการ์ดแมว การ์ดไอเท็ม หรือการ์ดมังกร (พร้อม ${loadedTargets} การ์ด)`
+      : 'ส่องการ์ดแมว การ์ดไอเท็ม หรือการ์ดมังกร';
   }
 }
 
@@ -308,7 +318,13 @@ function watchTarget(target, key) {
 watchTarget(catTarget, 'catSeen');
 watchTarget(itemTarget, 'itemSeen');
 watchTarget(dragonTarget, 'dragonSeen');
-scene.addEventListener('arReady', render);
+scene.addEventListener('arReady', () => {
+  const sys = scene.systems && scene.systems['mindar-image-system'];
+  loadedTargets = sys && sys.controller && sys.controller.markerDimensions
+    ? sys.controller.markerDimensions.length
+    : 0;
+  render();
+});
 scene.addEventListener('arError', () => {
   message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและพาธไฟล์ .mind';
 });

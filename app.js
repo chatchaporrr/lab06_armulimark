@@ -3,6 +3,7 @@ const catTarget = document.querySelector('#cat-target');
 const itemTarget = document.querySelector('#item-target');
 const catMotion = document.querySelector('#cat-motion');
 const powerRing = document.querySelector('#power-ring');
+const itemRing = document.querySelector('#item-ring');
 const catStatus = document.querySelector('#cat-status');
 const itemStatus = document.querySelector('#item-status');
 const message = document.querySelector('#message');
@@ -25,6 +26,7 @@ function render() {
   if (nextPowered !== powered) {
     powered = nextPowered;
     powerRing.setAttribute('visible', powered);
+    if (itemRing) itemRing.setAttribute('visible', powered);
     message.classList.toggle('powered', powered);
 
     if (powered) {

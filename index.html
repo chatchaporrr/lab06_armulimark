@@ -33,6 +33,7 @@
     <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
     <a-assets>
       <a-asset-item id="cat-model" src="assets/cat.glb"></a-asset-item>
+      <a-asset-item id="fish-model" src="assets/fish.glb"></a-asset-item>
     </a-assets>
     <!-- ปิด look-controls เพื่อให้มุมมอง AR อิงกล้องและการติดตามภาพ -->
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -55,11 +56,17 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 1 คือภาพที่สอง เพชรช่วยให้เห็นว่าระบบจับการ์ดปลาได้แล้ว
+    <!-- targetIndex: 1 คือภาพที่สอง โมเดลปลา 3D ที่ว่ายอยู่บนการ์ดปลา
          app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="item-target" -->
     <a-entity id="item-target" mindar-image-target="targetIndex: 1">
-      <a-octahedron radius="0.12" position="0 0 0.12"
-                    material="shader: flat; color: #ffb547"></a-octahedron>
+      <a-entity id="item-motion">
+        <a-gltf-model src="#fish-model" position="0 0 0.22" scale="0.72 0.72 0.72"
+                      rotation="10 -12 0"
+                      animation-mixer="clip: swim; loop: repeat"></a-gltf-model>
+        <a-ring id="item-ring" visible="false" position="0 0 0.025"
+                radius-inner="0.30" radius-outer="0.35"
+                material="shader: flat; color: #38f9d7; side: double"></a-ring>
+      </a-entity>
     </a-entity>
   </a-scene>
   <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->

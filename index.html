@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แมว AR กับการ์ดไอเท็ม</title>
+  <!-- โหลดตามลำดับ A-Frame สร้างฉาก 3D, MindAR ติดตามภาพ และ aframe-extras เล่นคลิปใน GLB -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.2.0/dist/aframe-extras.loaders.min.js"></script>
+  <style>
+    body { margin: 0; font: 1rem system-ui, sans-serif; }
+    .hud { position: fixed; inset: 12px 12px auto; z-index: 3; padding: 12px 16px;
+      border-radius: 12px; color: white; background: #182439eb; pointer-events: none; }
+    h1 { margin: 0 0 6px; font-size: 1.15rem; }
+    p { margin: 4px 0; }
+    .powered { color: #ffe28b; }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <h1>แมว AR กับการ์ดไอเท็ม</h1>
+    <!-- app.js ใช้ id ทั้งสามด้านล่างเพื่ออัปเดตสถานะการ์ดและข้อความบนจอ -->
+    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ไอเท็ม <b id="item-status">ยังไม่พบ</b></p>
+    <p id="message" role="status" aria-live="polite">กำลังเปิดกล้อง…</p>
+  </header>
+
+  <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสองใบไว้ด้วยกัน
+       maxTrack: 2 ให้ MindAR ติดตามสองใบพร้อมกันได้ ส่วนเงื่อนไขให้พลังอยู่ใน app.js -->
+  <a-scene mindar-image="imageTargetSrc: assets/cat-and-item.mind; maxTrack: 2"
+           color-space="sRGB" renderer="colorManagement: true"
+           vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+    <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
+    <a-assets>
+      <a-asset-item id="cat-model" src="assets/cat.glb"></a-asset-item>
+    </a-assets>
+    <!-- ปิด look-controls เพื่อให้มุมมอง AR อิงกล้องและการติดตามภาพ -->
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <!-- แสง ambient ให้แสงทั่วฉาก ส่วน directional ช่วยให้เห็นรูปทรงแมว -->
+    <a-light type="ambient" intensity="0.7"></a-light>
+    <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
+
+    <!-- targetIndex: 0 คือภาพแรกที่คอมไพล์ การ์ดแมวเป็นจุดยึดของโมเดลและวงแหวน
+         app.js ฟัง targetFound และ targetLost ของการ์ดใบนี้ผ่าน id="cat-target" -->
+    <a-entity id="cat-target" mindar-image-target="targetIndex: 0">
+      <!-- app.js ขยับกลุ่มนี้ขึ้นลง ให้แมวและวงแหวนเคลื่อนพร้อมกันบนการ์ด -->
+      <a-entity id="cat-motion">
+        <!-- position วางแมวเทียบกับจุดยึด, scale ย่อโมเดล และ idle คือคลิปที่เล่นวน -->
+        <a-gltf-model src="#cat-model" position="0 -0.3 0" scale="0.5 0.5 0.5"
+                      animation-mixer="clip: idle; loop: repeat"></a-gltf-model>
+        <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเฉพาะตอนแมวได้พลัง -->
+        <a-ring id="power-ring" visible="false" position="0 0 0.025"
+                radius-inner="0.35" radius-outer="0.41"
+                material="shader: flat; color: #ffd04e; side: double"></a-ring>
+      </a-entity>
+    </a-entity>
+
+    <!-- targetIndex: 1 คือภาพที่สอง เพชรช่วยให้เห็นว่าระบบจับการ์ดปลาได้แล้ว
+         app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="item-target" -->
+    <a-entity id="item-target" mindar-image-target="targetIndex: 1">
+      <a-octahedron radius="0.12" position="0 0 0.12"
+                    material="shader: flat; color: #ffb547"></a-octahedron>
+    </a-entity>
+  </a-scene>
+  <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->
+  <script src="app.js"></script>
+</body>
+</html>

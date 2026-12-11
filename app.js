@@ -13,9 +13,7 @@ const state = { catSeen: false, itemSeen: false };
 let powered = false;
 
 function shouldPowerCat() {
-  // TODO: แก้บรรทัด return false ด้านล่าง ให้ตรวจ state.catSeen และ state.itemSeen ด้วย &&
-  // ให้คืน true เฉพาะเมื่อทั้งสองค่าเป็น true พร้อมกัน ถ้าหายไปหนึ่งใบต้องคืน false
-  return false;
+  return state.catSeen && state.itemSeen;
 }
 
 function render() {
@@ -41,7 +39,7 @@ function render() {
   }
 
   if (powered) {
-    message.textContent = 'แมวได้พลังแล้ว!';
+    message.textContent = 'แมวได้พลังปลาเต็มพิกัดแล้ว! ✨';
   } else if (state.catSeen && state.itemSeen) {
     message.textContent = 'พบทั้งสองใบแล้ว · เติม TODO ให้แมวตอบสนอง';
   } else if (state.catSeen) {

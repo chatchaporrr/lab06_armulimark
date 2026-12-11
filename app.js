@@ -1,26 +1,37 @@
 const scene = document.querySelector('a-scene');
 const catTarget = document.querySelector('#cat-target');
 const itemTarget = document.querySelector('#item-target');
+const dragonTarget = document.querySelector('#dragon-target');
 const catMotion = document.querySelector('#cat-motion');
+const catModel = document.querySelector('#cat-model-entity');
 const powerRing = document.querySelector('#power-ring');
+const deadFx = document.querySelector('#dead-fx');
 const catStatus = document.querySelector('#cat-status');
 const itemStatus = document.querySelector('#item-status');
+const dragonStatus = document.querySelector('#dragon-status');
 const message = document.querySelector('#message');
 
 const demoMode = new URLSearchParams(location.search).has('demo');
 // เก็บสถานะการ์ดแยกกัน ทำให้ส่องใบไหนก่อนก็ได้
-const state = { catSeen: false, itemSeen: false };
+const state = { catSeen: false, itemSeen: false, dragonSeen: false };
 let powered = false;
+let dead = false;
 
 function shouldPowerCat() {
   return state.catSeen && state.itemSeen;
 }
 
+function shouldKillCat() {
+  return state.catSeen && state.dragonSeen;
+}
+
 function render() {
   // หน้าเดโม (?demo) ใช้เงื่อนไขที่เตรียมไว้ URL ปกติเรียก shouldPowerCat() ที่นิสิตเติม
-  const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
-  catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
+  const nextDead = shouldKillCat();
+  const nextPowered = !nextDead && (demoMode ? state.catSeen && state.itemSeen : shouldPowerCat());
+  catStatus.textContent = nextDead ? 'ตายแล้ว 💀' : (state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ');
   itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
+  if (dragonStatus) dragonStatus.textContent = state.dragonSeen ? 'พบแล้ว' : 'ยังไม่พบ';
 
   if (nextPowered !== powered) {
     powered = nextPowered;
@@ -38,8 +49,30 @@ function render() {
     }
   }
 
-  if (powered) {
+  if (nextDead !== dead) {
+    dead = nextDead;
+    if (deadFx) deadFx.setAttribute('visible', dead);
+    message.classList.toggle('dead', dead);
+
+    if (dead) {
+      if (catModel) catModel.setAttribute('animation-mixer', 'timeScale', 0);
+      catMotion.setAttribute('animation__dead', {
+        property: 'rotation', from: '0 0 0', to: '18 0 180',
+        dur: 380, easing: 'easeInBack'
+      });
+    } else {
+      catMotion.removeAttribute('animation__dead');
+      catMotion.setAttribute('rotation', '0 0 0');
+      if (catModel) catModel.setAttribute('animation-mixer', 'timeScale', 1);
+    }
+  }
+
+  if (dead) {
+    message.textContent = 'แมวเจอมังกรเพลิง... แมวตายแล้ว! 💀🔥';
+  } else if (powered) {
     message.textContent = 'แมวได้พลังปลาเต็มพิกัดแล้ว! ✨';
+  } else if (state.dragonSeen) {
+    message.textContent = 'พบมังกรเพลิง Nemesis แล้ว! 🐉';
   } else if (state.catSeen && state.itemSeen) {
     message.textContent = 'พบทั้งสองใบแล้ว · เติม TODO ให้แมวตอบสนอง';
   } else if (state.catSeen) {
@@ -47,7 +80,7 @@ function render() {
   } else if (state.itemSeen) {
     message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
   } else {
-    message.textContent = 'ส่องการ์ดแมวหรือการ์ดไอเท็ม';
+    message.textContent = 'ส่องการ์ดแมว การ์ดไอเท็ม หรือการ์ดมังกร';
   }
 }
 
@@ -67,6 +100,7 @@ function watchTarget(target, key) {
 
 watchTarget(catTarget, 'catSeen');
 watchTarget(itemTarget, 'itemSeen');
+watchTarget(dragonTarget, 'dragonSeen');
 scene.addEventListener('arReady', render);
 scene.addEventListener('arError', () => {
   message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและพาธไฟล์ .mind';

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>แมว AR กับการ์ดไอเท็ม</title>
+  <title>แมว AR · ปลาเทพ · มังกรเพลิง</title>
   <!-- โหลดตามลำดับ A-Frame สร้างฉาก 3D, MindAR ติดตามภาพ และ aframe-extras เล่นคลิปใน GLB -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -16,47 +16,43 @@
     p { margin: 4px 0; }
     .powered { color: #7efce8; }
     .dead { color: #ff6b81; }
+    .god { color: #ffe866; }
   </style>
 </head>
 <body>
   <header class="hud">
-    <h1>แมว AR กับการ์ดไอเท็ม</h1>
+    <h1>แมว AR · ปลาเทพ · มังกรเพลิง</h1>
     <!-- app.js ใช้ id ทั้งสี่ด้านล่างเพื่ออัปเดตสถานะการ์ดและข้อความบนจอ -->
-    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ไอเท็ม <b id="item-status">ยังไม่พบ</b> · มังกร <b id="dragon-status">ยังไม่พบ</b></p>
+    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ปลา <b id="item-status">ยังไม่พบ</b> · มังกร <b id="dragon-status">ยังไม่พบ</b></p>
     <p id="message" role="status" aria-live="polite">กำลังเปิดกล้อง…</p>
   </header>
 
   <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสามใบไว้ด้วยกัน
-       maxTrack: 3 ให้ MindAR ติดตามสามใบพร้อมกันได้ ส่วนเงื่อนไขให้พลังอยู่ใน app.js -->
-  <a-scene mindar-image="imageTargetSrc: assets/targets.mind?v=5; maxTrack: 3; warmupTolerance: 1; missTolerance: 10"
+       maxTrack: 3 ให้ MindAR ติดตามสามใบพร้อมกันได้ ส่วนเงื่อนไขการต่อสู้อยู่ใน app.js -->
+  <a-scene mindar-image="imageTargetSrc: assets/targets.mind?v=6; maxTrack: 3; warmupTolerance: 1; missTolerance: 10"
            color-space="sRGB" renderer="colorManagement: true"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-    <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
     <a-assets timeout="15000">
       <a-asset-item id="cat-model" src="assets/cat.glb"></a-asset-item>
       <a-asset-item id="fish-model" src="assets/fish.glb"></a-asset-item>
-      <a-asset-item id="dragon-model" src="assets/dragon.glb?v=5"></a-asset-item>
+      <a-asset-item id="dragon-model" src="assets/dragon.glb?v=6"></a-asset-item>
     </a-assets>
     <!-- ปิด look-controls เพื่อให้มุมมอง AR อิงกล้องและการติดตามภาพ -->
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <!-- แสง ambient ให้แสงทั่วฉาก ส่วน directional ช่วยให้เห็นรูปทรงแมว -->
-    <a-light type="ambient" intensity="0.7"></a-light>
-    <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
+    <!-- แสง ambient ให้แสงทั่วฉาก ส่วน directional ช่วยให้เห็นรูปทรง 3 มิติ -->
+    <a-light type="ambient" intensity="0.75"></a-light>
+    <a-light type="directional" intensity="1.25" position="0.5 1 1.5"></a-light>
 
-    <!-- targetIndex: 0 คือภาพแรกที่คอมไพล์ การ์ดแมวเป็นจุดยึดของโมเดลและวงแหวน
-         app.js ฟัง targetFound และ targetLost ของการ์ดใบนี้ผ่าน id="cat-target" -->
+    <!-- targetIndex: 0 คือการ์ดแมว -->
     <a-entity id="cat-target" mindar-image-target="targetIndex: 0">
-      <!-- app.js ขยับกลุ่มนี้ขึ้นลง ให้แมวและวงแหวนเคลื่อนพร้อมกันบนการ์ด -->
       <a-entity id="cat-motion">
-        <!-- position วางแมวเทียบกับจุดยึด, scale ย่อโมเดล และ idle คือคลิปที่เล่นวน -->
         <a-gltf-model id="cat-model-entity" src="#cat-model" position="0 -0.3 0" scale="0.5 0.5 0.5"
                       animation-mixer="clip: idle; loop: repeat"></a-gltf-model>
-        <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเฉพาะตอนแมวได้พลัง -->
         <a-ring id="power-ring" visible="false" position="0 0 0.025"
                 radius-inner="0.35" radius-outer="0.41"
                 material="shader: flat; color: #38f9d7; side: double"></a-ring>
       </a-entity>
-      <!-- เอฟเฟกต์เมื่อแมวตาย (เจอมังกร target 3) -->
+      <!-- เอฟเฟกต์เมื่อแมวโดนมังกรฟันตัวแตก -->
       <a-entity id="explode-fx" position="0 -0.05 0.08" visible="false"></a-entity>
       <a-entity id="dead-fx" visible="false">
         <a-ring position="0 0 0.025" radius-inner="0.35" radius-outer="0.41"
@@ -68,28 +64,101 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 1 คือภาพที่สอง โมเดลปลา 3D ที่ว่ายอยู่บนการ์ดปลา
-         app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="item-target" -->
+    <!-- targetIndex: 1 คือการ์ดปลา (ว่ายน้ำปกติ / โดนแมวกระโดดกิน / วิวัฒนาการเป็นปลาพระเจ้า) -->
     <a-entity id="item-target" mindar-image-target="targetIndex: 1">
       <a-entity id="item-motion">
-        <a-gltf-model src="#fish-model" position="0 0 0.22" scale="0.72 0.72 0.72"
+        <a-gltf-model id="fish-model-entity" src="#fish-model" position="0 0 0.22" scale="0.72 0.72 0.72"
                       rotation="10 -12 0"
                       animation-mixer="clip: swim; loop: repeat"></a-gltf-model>
+
+        <!-- เอฟเฟกต์ตอนแมวกระโดดงับปลา -->
+        <a-entity id="fish-chomp-fx" visible="false">
+          <a-octahedron position="-0.24 0.22 0.30" radius="0.065"
+                        material="shader: flat; color: #ff6b9d"
+                        animation="property: scale; from: 0.5 0.5 0.5; to: 1.35 1.35 1.35; dur: 260; dir: alternate; loop: true"></a-octahedron>
+          <a-octahedron position="0.26 0.20 0.30" radius="0.06"
+                        material="shader: flat; color: #ffe066"
+                        animation="property: scale; from: 1.3 1.3 1.3; to: 0.5 0.5 0.5; dur: 260; dir: alternate; loop: true"></a-octahedron>
+          <a-ring position="0 0 0.025" radius-inner="0.30" radius-outer="0.35"
+                  material="shader: flat; color: #ff80ab; side: double"></a-ring>
+        </a-entity>
+
+        <!-- เอฟเฟกต์ร่างพระเจ้าของปลา (มงกุฎ ปีกเทพ วงแหวนศักดิ์สิทธิ์) -->
+        <a-entity id="fish-god-fx" visible="false">
+          <!-- วงแหวนศักดิ์สิทธิ์หมุนสวนกันด้านหลัง -->
+          <a-entity position="0 0.14 0.10">
+            <a-torus radius="0.46" radius-tubular="0.018"
+                     material="shader: flat; color: #ffe066"
+                     animation="property: rotation; from: 0 0 0; to: 0 0 360; dur: 3200; loop: true; easing: linear"></a-torus>
+            <a-ring radius-inner="0.34" radius-outer="0.39"
+                    material="shader: flat; color: #fff4b8; side: double; opacity: 0.9; transparent: true"
+                    animation="property: rotation; from: 0 0 0; to: 0 0 -360; dur: 4500; loop: true; easing: linear"></a-ring>
+          </a-entity>
+          <!-- มงกุฎทองคำลอยเหนือหัวปลา -->
+          <a-entity position="0.06 0.56 0.34"
+                    animation="property: position; from: 0.06 0.54 0.34; to: 0.06 0.62 0.34; dur: 700; dir: alternate; loop: true; easing: easeInOutSine">
+            <a-torus rotation="80 0 0" radius="0.11" radius-tubular="0.02"
+                     material="color: #ffd700; emissive: #ffaa00; emissiveIntensity: 0.65; metalness: 0.6; roughness: 0.25"></a-torus>
+            <a-cone position="0 0.07 0.09" radius-bottom="0.03" radius-top="0.002" height="0.11"
+                    material="color: #ffe866; emissive: #ffb700; emissiveIntensity: 0.65"></a-cone>
+            <a-cone position="-0.085 0.07 0.03" radius-bottom="0.028" radius-top="0.002" height="0.10"
+                    material="color: #ffe866; emissive: #ffb700; emissiveIntensity: 0.65"></a-cone>
+            <a-cone position="0.085 0.07 0.03" radius-bottom="0.028" radius-top="0.002" height="0.10"
+                    material="color: #ffe866; emissive: #ffb700; emissiveIntensity: 0.65"></a-cone>
+            <a-cone position="-0.055 0.07 -0.075" radius-bottom="0.028" radius-top="0.002" height="0.10"
+                    material="color: #ffe866; emissive: #ffb700; emissiveIntensity: 0.65"></a-cone>
+            <a-cone position="0.055 0.07 -0.075" radius-bottom="0.028" radius-top="0.002" height="0.10"
+                    material="color: #ffe866; emissive: #ffb700; emissiveIntensity: 0.65"></a-cone>
+          </a-entity>
+          <!-- ปีกเทพสีทองคู่ซ้าย-ขวา -->
+          <a-entity position="-0.22 0.24 0.26" rotation="0 0 12"
+                    animation="property: rotation; from: 0 -18 8; to: 0 26 22; dur: 520; dir: alternate; loop: true; easing: easeInOutSine">
+            <a-box position="-0.16 0.08 0" width="0.34" height="0.07" depth="0.02" rotation="0 0 -18"
+                   material="color: #fff099; emissive: #ffbb00; emissiveIntensity: 0.65"></a-box>
+            <a-box position="-0.14 0.01 0" width="0.28" height="0.06" depth="0.02" rotation="0 0 -6"
+                   material="color: #ffd700; emissive: #ffaa00; emissiveIntensity: 0.6"></a-box>
+            <a-box position="-0.11 -0.06 0" width="0.21" height="0.05" depth="0.02" rotation="0 0 10"
+                   material="color: #ffbe3b; emissive: #ff9900; emissiveIntensity: 0.55"></a-box>
+          </a-entity>
+          <a-entity position="0.22 0.24 0.26" rotation="0 0 -12"
+                    animation="property: rotation; from: 0 18 -8; to: 0 -26 -22; dur: 520; dir: alternate; loop: true; easing: easeInOutSine">
+            <a-box position="0.16 0.08 0" width="0.34" height="0.07" depth="0.02" rotation="0 0 18"
+                   material="color: #fff099; emissive: #ffbb00; emissiveIntensity: 0.65"></a-box>
+            <a-box position="0.14 0.01 0" width="0.28" height="0.06" depth="0.02" rotation="0 0 6"
+                   material="color: #ffd700; emissive: #ffaa00; emissiveIntensity: 0.6"></a-box>
+            <a-box position="0.11 -0.06 0" width="0.21" height="0.05" depth="0.02" rotation="0 0 -10"
+                   material="color: #ffbe3b; emissive: #ff9900; emissiveIntensity: 0.55"></a-box>
+          </a-entity>
+          <!-- ออร่าทองคำบนพื้นการ์ด -->
+          <a-ring position="0 0 0.025" radius-inner="0.36" radius-outer="0.44"
+                  material="shader: flat; color: #ffe066; side: double"
+                  animation="property: scale; from: 0.95 0.95 0.95; to: 1.12 1.12 1.12; dur: 650; dir: alternate; loop: true"></a-ring>
+        </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 2 คือภาพที่สาม แสดงโมเดลมังกร Dragon Nemesis
-         app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="dragon-target" -->
+    <!-- targetIndex: 2 คือการ์ดมังกร Dragon Nemesis -->
     <a-entity id="dragon-target" mindar-image-target="targetIndex: 2">
       <a-entity id="dragon-motion">
-        <a-gltf-model id="dragon-model-entity" src="#dragon-model" position="0 0 0.25" scale="0.45 0.45 0.45"
-                      animation="property: position; from: 0 0 0.25; to: 0 0.06 0.25; dur: 1400; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
-        <a-ring position="0 0 0.02" radius-inner="0.34" radius-outer="0.40"
-                material="shader: flat; color: #ff5722; side: double"></a-ring>
+        <a-gltf-model id="dragon-model-entity" src="#dragon-model" position="0 0 0.25" scale="0.45 0.45 0.45"></a-gltf-model>
+        <a-ring id="dragon-aura" position="0 0 0.02" radius-inner="0.34" radius-outer="0.40"
+                material="shader: flat; color: #ff5722; side: double"
+                animation="property: scale; from: 0.96 0.96 0.96; to: 1.07 1.07 1.07; dur: 850; dir: alternate; loop: true"></a-ring>
+      </a-entity>
+      <!-- เอฟเฟกต์มังกรฟันแมว / โดนปลาพระเจ้าฟาดตัวแตก -->
+      <a-entity id="dragon-slash-fx" position="0 0.05 0.28" visible="false"></a-entity>
+      <a-entity id="dragon-explode-fx" position="0 0 0.25" visible="false"></a-entity>
+      <a-entity id="dragon-dead-fx" visible="false">
+        <a-ring position="0 0 0.025" radius-inner="0.36" radius-outer="0.43"
+                material="shader: flat; color: #ffd700; side: double"></a-ring>
+        <a-torus position="0 0.26 0.14" rotation="75 0 0"
+                 radius="0.14" radius-tubular="0.016"
+                 material="shader: flat; color: #ffffff; opacity: 0.9; transparent: true"
+                 animation="property: position; from: 0 0.24 0.14; to: 0 0.36 0.14; dur: 900; dir: alternate; loop: true; easing: easeInOutSine"></a-torus>
       </a-entity>
     </a-entity>
   </a-scene>
-  <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->
-  <script src="app.js?v=5"></script>
+  <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์ทั้งหมด -->
+  <script src="app.js?v=6"></script>
 </body>
 </html>
